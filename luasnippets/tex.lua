@@ -97,6 +97,11 @@ return {
     t("\\text{"), i(1), t("}"),
   }),
 
+  -- Inserting tett: txt -> \texttt{}
+  s("ttt", {
+    t("\\texttt{"), i(1), t("}"),
+  }),
+
   -- Inserting bar: bar -> \bar{}
   s("bar", {
     t("\\bar{"), i(1), t("}"),
