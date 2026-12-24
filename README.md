@@ -55,7 +55,7 @@ sudo install tree-sitter-linux-x64 /usr/local/bin/tree-sitter
 ├── luasnippets/tex.lua       # LaTeX snippets
 ├── templates/                # Templates for new .tex files
 ├── spell/                    # Personal dictionary
-└── aerospace/ rofi/ sway/ waybar/ yazi/   # Other tools
+└── aerospace/ yazi/          # Other tools
 ```
 
 ## Plugins
@@ -228,9 +228,6 @@ Independent of Neovim. Link each folder into `~/.config`, e.g. `ln -s ~/.config/
 |--------|------|-------|
 | `yazi/` | File manager | Kanagawa theme, opens files in Neovim; `cr` copies the relative path |
 | `aerospace/` | macOS tiling window manager | `Alt` + `hjkl` to focus, add `Shift` to move; `Alt` + a number or letter for workspaces |
-| `sway/` | Linux tiling window manager | The same layout on `Super`; `Super+Ctrl+d` opens rofi |
-| `waybar/` | Status bar for sway | Workspaces, clock, media, network, memory |
-| `rofi/` | App launcher for sway | Dark theme |
 
 ## Troubleshooting
 
