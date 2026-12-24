@@ -17,7 +17,10 @@ return {
       root_markers = { "pyrightconfig.json", "pyproject.toml", "setup.py", "requirements.txt", ".git" },
       settings = {
         python = {
-          analysis = { typeCheckingMode = "basic" },
+          analysis = {
+            typeCheckingMode = "basic",
+            extraPaths = require("config.rhino").extra_paths(), -- Rhino autocomplete in any folder
+          },
         },
       },
     }
