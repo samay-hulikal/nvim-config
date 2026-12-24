@@ -78,7 +78,7 @@ Managed by [lazy.nvim](https://github.com/folke/lazy.nvim).
 | nvim-autopairs | Auto-close brackets and quotes |
 | nvim-surround | Add, change or delete surrounding characters |
 | gitsigns | Git changes in the gutter |
-| todo-comments | Highlight and search TODO, FIX, WARN, NOTE; adds INTERESTING and FfT (food for thought) |
+| todo-comments | Highlight and search TODO, FIX, WARN, NOTE; adds INTERESTING, FfT (food for thought) and S' TESTS |
 | lualine | Statusline |
 | mini.tabline | Buffers as tabs |
 | indent-blankline | Indentation guides |
