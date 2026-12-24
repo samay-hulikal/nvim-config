@@ -1,18 +1,21 @@
-# Samay's neovim Configuration
+# Samay's Neovim Configuration
 
-A clean, plugin-centric Neovim setup that works across macOS and Linux.
+A clean, plugin-centric Neovim setup for macOS and Linux, focused on LaTeX, Python and Rhino 8. It also holds configs for a few other tools.
+
+**Contents:** [Install](#requirements) · [Structure](#structure) · [Plugins](#plugins) · [Customizations](#customizations) · [Keymaps](#keymaps) · [Snippets](#latex-snippets) · [Extending](#extending) · [Other tools](#other-tools) · [Troubleshooting](#troubleshooting)
 
 ## Requirements
 
-- Neovim 0.11+
-- `tree-sitter-cli` (for treesitter parsers)
-- C compiler (`gcc`, `clang`, or `c`)
-- `tar` and `curl`
-- Local tex installation (MacTeX for macOS, TeX Live for Linux)
+- Neovim 0.12+
+- `tree-sitter-cli`, a C compiler, `tar` and `curl` (parsers)
+- `ripgrep` (live grep and TODO search)
+- A Nerd Font (icons)
+- MacTeX or TeX Live with `latexmk`; Skim (macOS) or Okular (Linux)
+- Optional: Zotero with Better BibTeX (citations), Rhino 8 with `rhinocode` on your `PATH`
 
 ### macOS
 ```bash
-brew install neovim tree-sitter
+brew install neovim tree-sitter-cli ripgrep
 ```
 
 ### Ubuntu
@@ -24,254 +27,214 @@ sudo tar -C /opt -xzf nvim-linux-x86_64.tar.gz
 echo 'export PATH="$PATH:/opt/nvim-linux-x86_64/bin"' >> ~/.bashrc
 source ~/.bashrc
 
-# Tree-sitter CLI
-sudo apt install npm
-sudo npm install -g tree-sitter-cli
+# Tree-sitter CLI (not from npm) and ripgrep
+sudo apt install ripgrep
+curl -LO https://github.com/tree-sitter/tree-sitter/releases/latest/download/tree-sitter-linux-x64.gz
+gunzip tree-sitter-linux-x64.gz
+sudo install tree-sitter-linux-x64 /usr/local/bin/tree-sitter
 ```
 
 ## Structure
 
 ```
 ~/.config/nvim/
-├── yazi/                    # Yazi config; independent of nvim
-├── init.lua                 # Entry point: bootstraps lazy.nvim, loads config
+├── init.lua                  # Bootstraps lazy.nvim, loads everything
 ├── lua/
 │   ├── config/
-│   │   ├── options.lua      # Editor settings (line numbers, clipboard, etc.)
-│   │   ├── keymaps.lua      # General keybindings
-│   │   ├── filetypes.lua    # Per-filetype settings (indentation)
-│   │   └── autocmds.lua     # Autocommands (templates, treesitter highlighting)
-│   ├── plugins/             # Each file = one plugin (auto-loaded by lazy.nvim)
-│   │   ├── colorscheme.lua
-│   │   ├── nvim-tree.lua
-│   │   ├── vimtex.lua
-│   │   ├── lsp.lua
-│   │   ├── completion.lua
-│   │   ├── autopairs.lua
-│   │   ├── telescope.lua
-│   │   ├── gitsigns.lua
-│   │   ├── lualine.lua
-│   │   ├── indent-blankline.lua
-│   │   ├── treesitter.lua
-│   │   ├── nvim-surround
-│   │   ├── mini-tabline.lua
-│   │   ├── harpoon2.lua
-│   │   └── todo-comments.lua     # Autocommands (templates, treesitter highlighting)
-│   └── themes/              # Colorscheme configs (swap by editing colorscheme.lua)
-│       ├── rose-pine.lua
-│       ├── kanagawa.lua
-│       └── tokyonight.lua
-├── luasnippets/
-│   └── tex.lua              # Custom LaTeX snippets
-└── templates/
-    └── calculation_template.tex
+│   │   ├── options.lua       # Editor settings
+│   │   ├── keymaps.lua       # General keymaps
+│   │   ├── filetypes.lua     # Indentation
+│   │   ├── autocmds.lua      # Templates, highlighting, Obsidian links
+│   │   ├── clipboard.lua     # Clipboard over SSH
+│   │   ├── zcite.lua         # Zotero citations
+│   │   └── rhino.lua         # Rhino 8 integration
+│   ├── plugins/              # One file per plugin, loaded automatically
+│   └── themes/               # kanagawa, rose-pine, tokyonight
+├── after/ftplugin/python.lua # Rhino keymaps
+├── rhino/wrapper.py          # Runs scripts inside Rhino, reports errors
+├── luasnippets/tex.lua       # LaTeX snippets
+├── templates/                # Templates for new .tex files
+├── spell/                    # Personal dictionary
+└── aerospace/ rofi/ sway/ waybar/ yazi/   # Other tools
 ```
 
-## Installed Plugins
+## Plugins
+
+Managed by [lazy.nvim](https://github.com/folke/lazy.nvim).
 
 | Plugin | Purpose |
 |--------|---------|
-| rose-pine/tokyonight/kanagawa | Colorscheme |
+| kanagawa (active), rose-pine, tokyonight | Colorschemes |
 | nvim-tree | File explorer |
-| vimtex | LaTeX editing and compilation |
-| nvim-lspconfig + mason | Language server support |
-| nvim-cmp | Autocompletion |
-| LuaSnip | Snippets |
-| nvim-autopairs | Auto-close brackets/quotes |
 | telescope | Fuzzy finder |
-| gitsigns | Git status in gutter |
-| lualine | Statusline |
-| indent-blankline | Indentation guides |
+| telescope-ui-select | Shows selection menus in Telescope |
+| harpoon | Short list of files to jump between |
+| flash | Jump anywhere on screen using labels |
+| nvim-lspconfig, mason, mason-lspconfig | Language servers (Pyright) |
+| nvim-cmp | Completion from LSP, snippets, omni, buffer and paths |
+| LuaSnip | Snippets |
 | nvim-treesitter | Syntax highlighting |
-| todo-comments | Highlight and search TODO/FIXME/WARN/NOTE |
-| nvim-surround | Enclosing characters |
-| harpoon | Creates a fast navigable list of your files |
-| mini.tabline | Clean tab lines |
+| vimtex | LaTeX editing and compilation |
+| nvim-autopairs | Auto-close brackets and quotes |
+| nvim-surround | Add, change or delete surrounding characters |
+| gitsigns | Git changes in the gutter |
+| todo-comments | Highlight and search TODO, FIX, WARN, NOTE; adds INTERESTING and FfT (food for thought) |
+| lualine | Statusline |
+| mini.tabline | Buffers as tabs |
+| indent-blankline | Indentation guides |
+| plenary, nvim-web-devicons, cmp-* | Libraries, icons and completion sources used by the above |
 
-## Keybindings
+## Customizations
+
+- **Editor:** relative line numbers, system clipboard, US English spell check. Python indents by 4 spaces, everything else by 2.
+- **SSH clipboard:** over SSH, yanks reach your local clipboard through OSC 52.
+- **LaTeX templates:** opening a new `.tex` file offers a template from `templates/` and creates `refs.bib` beside it.
+- **Zotero citations (`zcite`):** search Zotero, insert `\zcite{}{key}` and add the entry to your `.bib`. Zotero must be running. Your document must define `\zcite`; the bundled template does.
+- **Obsidian:** `:ObsidianLink [name]` links the compiled PDF into the vault; later compiles refresh the link. The name defaults to the folder's, and only that name is refreshed. The vault path is set in `autocmds.lua`.
+- **Rhino 8:** autocomplete works in any folder. Scripts run in the open Rhino, with prints and errors shown in Neovim. Don't set `extraPaths` in `pyrightconfig.json`; it overrides the Rhino paths.
+
+## Keymaps
+
+Leader is `<Space>`. VimTeX uses `\`.
+
+### General
 
 | Key | Action |
 |-----|--------|
-| `<Space>` | Leader key |
+| `<C-d>` / `<C-u>` | Half page down / up, centered |
+| `n` / `N` | Next / previous match, centered |
+| `<C-l>` (insert) | Jump past a closing delimiter |
 | `<leader>e` | Toggle file explorer |
-| `<leader>ff` | Find files |
-| `<leader>fg` | Live grep |
+
+### Find
+
+| Key | Action |
+|-----|--------|
+| `<leader>ff` | Files |
+| `<leader>fg` | Text (live grep) |
 | `<leader>fb` | Buffers |
-| `<leader>fh` | Help tags |
-| `<C-d>` | Half-page down (centered) |
-| `<C-u>` | Half-page up (centered) |
-| `<C-j>` | Snippet jump forward |
-| `<C-k>` | Snippet jump backward |
-| `<C-l>` | Jump past closing delimiter |
-| `gd` | Go to definition (LSP) |
-| `K` | Hover info (LSP) |
-| `gr` | Find references (LSP) |
-| `<leader>rn` | Rename symbol (LSP) |
-| `<leader>ft` | Find TODOs in project |
+| `<leader>fh` | Help |
+| `<leader>ft` | TODOs |
 
-## Adding a New Plugin
+### Harpoon
 
-1. Create a new file in `lua/plugins/`, e.g., `lua/plugins/myplugin.lua`
+| Key | Action |
+|-----|--------|
+| `<leader>a` | Add file |
+| `<leader>p` | Edit list |
+| `<C-p>` | Search list |
+| `<C-j>` `<C-k>` `<C-l>` `<C-;>` | Open file 1, 2, 3, 4 |
+| `[h` / `]h` | Previous / next file |
 
-2. Add the plugin spec:
-```lua
-return {
-  "author/plugin-name",
-  config = function()
-    require("plugin-name").setup({
-      -- options here
-    })
-  end,
-}
-```
+### Flash
 
-3. Restart nvim — lazy.nvim auto-discovers it
+| Key | Action |
+|-----|--------|
+| `<leader>s` | Jump to typed text |
+| `<leader>S` | Select a treesitter node |
+| `r` (after an operator) | Act on a distant spot, e.g. `yr` |
+| `R` (visual or after an operator) | Search, then select a node |
+| `<C-s>` (while searching) | Toggle labels |
+| `f` `F` `t` `T` | As in Vim, with highlights; press again to repeat |
 
-### Common Options
+### Completion and snippets (insert mode)
 
-```lua
-return {
-  "author/plugin-name",
-  lazy = false,              -- Load immediately (default: lazy-loaded)
-  event = "InsertEnter",     -- Load on specific event
-  ft = "python",             -- Load for specific filetype
-  keys = {                   -- Load when keymap is pressed
-    { "<leader>x", "<cmd>DoThing<cr>", desc = "Do thing" },
-  },
-  dependencies = { "other/plugin" },
-  config = function()
-    -- Setup code
-  end,
-}
-```
+| Key | Action |
+|-----|--------|
+| `<Tab>` / `<S-Tab>` | Next / previous item |
+| `<CR>` | Accept (the first item if none is selected) |
+| `<C-Space>` | Open menu |
+| `<C-e>` | Close menu |
+| `<C-b>` / `<C-f>` | Scroll docs |
+| `<C-j>` / `<C-k>` | Next / previous snippet field |
 
-## Changing Colorscheme
+### Surround
 
-1. Edit `lua/plugins/colorscheme.lua`
+| Key | Action |
+|-----|--------|
+| `ys{motion}{char}` | Add, e.g. `ysiw)` |
+| `ds{char}` | Delete |
+| `cs{old}{new}` | Change |
+| `S{char}` (visual) | Surround selection |
 
-2. Change the require:
-```lua
--- Current
-return require("themes.rose-pine")
+### LSP
 
--- To switch to tokyonight
-return require("themes.tokyonight")
+| Key | Action |
+|-----|--------|
+| `gd` | Go to definition |
+| `gr` | References |
+| `K` | Hover info |
+| `<leader>rn` | Rename symbol |
 
--- To switch to kanagawa
-return require("themes.kanagawa")
-```
+### Rhino (Python files)
 
-3. Restart nvim
+| Key | Action |
+|-----|--------|
+| `<leader>rr` | Save and run in Rhino; tracebacks go to `:copen` |
+| `<leader>rc` | Create a `pyrightconfig.json` for Rhino's Python 3.9 |
 
-### Adding a New Theme
+### LaTeX
 
-1. Create `lua/themes/mytheme.lua`:
-```lua
-return {
-  "author/mytheme.nvim",
-  name = "mytheme",
-  priority = 1000,
-  config = function()
-    require("mytheme").setup({
-      -- theme options
-    })
-    vim.cmd("colorscheme mytheme")
-  end,
-}
-```
+| Key | Action |
+|-----|--------|
+| `<leader>zz` | Cite from Zotero (or `:Zcite [query]`) |
+| `<leader>zx` | Cite from the existing `.bib` |
+| `\ll` | Start / stop continuous compiling |
+| `\lv` | View PDF at cursor |
+| `\le` | Show errors |
+| `\lt` | Table of contents |
+| `\lc` | Clean auxiliary files |
 
-2. Update `lua/plugins/colorscheme.lua`:
-```lua
-return require("themes.mytheme")
-```
+More VimTeX keys: `:help vimtex-default-mappings`.
 
-## VimTeX Setup
+## LaTeX Snippets
 
-### macOS (Skim)
-Configure Skim → Preferences → Sync:
-- **Command**: `/opt/homebrew/bin/nvim`
-- **Arguments**: `--headless -c "VimtexInverseSearch %line '%file'"`
+Type the trigger, then accept it from the completion menu.
 
-### Linux
-Zathura works automatically — no configuration needed.
+| Trigger | Result |
+|---------|--------|
+| `mk`, `dm` | Inline, display math |
+| `beg`, `begeq`, `begfig` | Environment, equation, figure |
+| `eq.`, `fig.` | Equation, figure reference |
+| `ff`, `sqrt`, `sum`, `intt` | Fraction, root, sum, integral |
+| `rd`, `_` | Superscript, subscript |
+| `lr0` | `\left( \right)` |
+| `bar`, `hat`, `tld`, `dot`, `ddot` | Accents |
+| `bm`/`mbf`, `mcal`, `mfrak`, `txt`, `ttt` | Bold, calligraphic, Fraktur, text, monospace |
+| `@e`, `@sn`, `@cs`, `@tn`, `@pd` | `\exp`, `\sin`, `\cos`, `\tan`, `\partial` |
+| `@a`, `@b`, `@G`, ... | Greek letters; full list in `luasnippets/tex.lua` |
 
-## Treesitter
+## Extending
 
-Parsers are installed on first launch for: `python`, `lua`, `latex`, `vim`, `vimdoc`
+- **Plugin:** add `lua/plugins/name.lua` and restart:
+  ```lua
+  return { "author/plugin-name", opts = {} }
+  ```
+- **Theme:** change the `require` in `lua/plugins/colorscheme.lua`, e.g. `return require("themes.rose-pine")`. Add new themes to `lua/themes/`.
+- **Language server:** in `lua/plugins/lsp.lua`, add it to `ensure_installed`, e.g. `"lua_ls"`. Browse servers with `:Mason`.
+- **Treesitter:** add the parser in `lua/plugins/treesitter.lua` and the filetype in `lua/config/autocmds.lua`.
+- **LaTeX template:** drop a `.tex` file into `templates/`.
 
-To add more parsers, edit `lua/plugins/treesitter.lua`:
-```lua
-require("nvim-treesitter").install({ "python", "lua", "latex", "vim", "vimdoc", "rust", "javascript" }):wait(300000)
-```
+## PDF Sync
 
-To add highlighting for new languages, edit `lua/config/autocmds.lua`:
-```lua
-vim.api.nvim_create_autocmd("FileType", {
-  pattern = { "python", "lua", "vim", "rust", "javascript" },
-  callback = function()
-    vim.treesitter.start()
-  end,
-})
-```
-## Adding LSP for More Languages
+- **macOS (Skim):** in Settings → Sync, set the command to `/opt/homebrew/bin/nvim` and the arguments to `--headless -c "VimtexInverseSearch %line '%file'"`.
+- **Linux (Okular):** opens at the cursor's line. Neovim listens on `/tmp/nvim`; for inverse search, point Okular's editor command at it.
 
-Edit `lua/plugins/lsp.lua`:
+## Other Tools
 
-**1. Add the server to `ensure_installed`:**
-```lua
-require("mason-lspconfig").setup({
-  ensure_installed = { "pyright", "lua_ls", "rust_analyzer" },  -- add here
-})
-```
+Independent of Neovim. Link each folder into `~/.config`, e.g. `ln -s ~/.config/nvim/yazi ~/.config/yazi`.
 
-**2. Add the server config:**
-```lua
-vim.lsp.config.lua_ls = {
-  cmd = { "lua-language-server" },
-  filetypes = { "lua" },
-  root_markers = { ".luarc.json", ".git" },
-}
-```
+| Folder | Tool | Notes |
+|--------|------|-------|
+| `yazi/` | File manager | Kanagawa theme, opens files in Neovim; `cr` copies the relative path |
+| `aerospace/` | macOS tiling window manager | `Alt` + `hjkl` to focus, add `Shift` to move; `Alt` + a number or letter for workspaces |
+| `sway/` | Linux tiling window manager | The same layout on `Super`; `Super+Ctrl+d` opens rofi |
+| `waybar/` | Status bar for sway | Workspaces, clock, media, network, memory |
+| `rofi/` | App launcher for sway | Dark theme |
 
-**3. Enable it for the filetype:**
-```lua
-vim.api.nvim_create_autocmd("FileType", {
-  pattern = "lua",
-  callback = function()
-    vim.lsp.enable("lua_ls")
-  end,
-})
-```
-
-### Common Language Servers
-
-| Language | Server | Install |
-|----------|--------|---------|
-| Python | `pyright` | Already configured |
-| Lua | `lua_ls` | Add to `ensure_installed` |
-| Rust | `rust_analyzer` | Add to `ensure_installed` |
-| JavaScript/TypeScript | `ts_ls` | Add to `ensure_installed` |
-| C/C++ | `clangd` | Add to `ensure_installed` |
-| Go | `gopls` | Add to `ensure_installed` |
-
-Find more servers: run `:Mason` in nvim and browse the list.
 ## Troubleshooting
 
-### Plugins not loading
-```vim
-:Lazy
-```
-Press `I` to install, `U` to update.
-
-### VimTeX inverse search not working (macOS)
-1. Check Skim Sync settings
-2. Restart nvim and Skim
-3. Recompile the document
-4. Weirdly, restarting the whole machine does the trick sometimes with skim
-
-### LSP not working
-```vim
-:LspInfo
-:Mason
-```
-Ensure the language server is installed.
+- **Plugins not loading:** run `:Lazy`, then `I` to install or `U` to update.
+- **LSP not working:** check `:checkhealth vim.lsp` and `:Mason`.
+- **Skim inverse search failing:** check its Sync settings, restart Neovim and Skim, then recompile. Rebooting sometimes helps.
+- **"Rhino isn't open":** start Rhino 8, then run the script again.
