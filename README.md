@@ -96,6 +96,8 @@ Managed by [lazy.nvim](https://github.com/folke/lazy.nvim).
 - **Zotero citations (`zcite`):** search Zotero, insert `\zcite{}{key}` and add the entry to your `.bib`. Zotero must be running. Your document must define `\zcite`; the bundled template does.
 - **Obsidian:** `:ObsidianLink [name]` links the compiled PDF into the vault; later compiles refresh the link. The name defaults to the folder's, and only that name is refreshed. The vault path is set in `autocmds.lua`.
 - **Rhino 8:** autocomplete works in any folder. Scripts run in the open Rhino, with prints and errors shown in Neovim. Don't set `extraPaths` in `pyrightconfig.json`; it overrides the Rhino paths.
+  - **Packages:** scripts run in Rhino's Python 3.9, not your `.venv`. Rhino installs packages listed at the top of the script you run, e.g. `# r: numpy==2.0.2, scipy==1.13.1` (the newest versions for 3.9). Use the same versions in `.venv`.
+  - **Arrays:** pass floats to `Rhino.Geometry`, e.g. `rg.Point3d(*row.tolist())` with a float array. NumPy integers and `float32` fail.
 
 ## Keymaps
 
