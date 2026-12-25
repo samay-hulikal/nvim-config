@@ -1,0 +1,52 @@
+% Colors and plot style for LaTeX. Input this after xcolor:
+%   \input{style/style.tex}
+%   \textcolor{maincolor}{text}      any color from colors.py
+%   \plotstyle{axes.labelsize}       any value from pretty_plots.mplstyle
+% Nothing to edit here: change colors.py or pretty_plots.mplstyle instead.
+\RequirePackage{xcolor}
+\ExplSyntaxOn
+\ior_new:N \g__style_ior
+\prop_new:N \g__style_prop
+\seq_new:N \l__style_seq
+\str_new:N \l__style_dir_str
+\msg_new:nnn { style } { missing } { Cannot~find~#1 }
+\msg_new:nnn { style } { unknown } { No~setting~called~#1 }
+\cs_generate_variant:Nn \prop_gput:Nnn { Nee }
+\cs_generate_variant:Nn \ior_open:NnF { NeF }
+
+% Look for the files next to this one, wherever the document is
+\str_set:Ne \l__style_dir_str { \CurrentFilePath }
+\str_if_empty:NF \l__style_dir_str { \str_put_right:Nn \l__style_dir_str { / } }
+
+\cs_new_protected:Npn \__style_color:nn #1#2 { \definecolor {#1} { HTML } {#2} }
+\cs_generate_variant:Nn \__style_color:nn { ee }
+
+% colors.py: name = '#RRGGBB'
+\ior_open:NeF \g__style_ior { \l__style_dir_str colors.py }
+  { \msg_error:nnn { style } { missing } { colors.py } }
+\ior_str_map_inline:Nn \g__style_ior
+  {
+    \regex_extract_once:nnNT
+      { \A ([A-Za-z]\w*) \s* = \s* ['"] \x{23} ([0-9A-Fa-f]{6}) ['"] } {#1} \l__style_seq
+      { \__style_color:ee { \seq_item:Nn \l__style_seq { 2 } } { \seq_item:Nn \l__style_seq { 3 } } }
+  }
+\ior_close:N \g__style_ior
+
+% pretty_plots.mplstyle: key: value  # comment
+\ior_open:NeF \g__style_ior { \l__style_dir_str pretty_plots.mplstyle }
+  { \msg_error:nnn { style } { missing } { pretty_plots.mplstyle } }
+\ior_str_map_inline:Nn \g__style_ior
+  {
+    \regex_extract_once:nnNT
+      { \A \s* ([\w\.\-]+) \s* : \s* ([^\x{23}]*?) \s* (?: \x{23} .* )? \Z } {#1} \l__style_seq
+      { \prop_gput:Nee \g__style_prop { \seq_item:Nn \l__style_seq { 2 } } { \seq_item:Nn \l__style_seq { 3 } } }
+  }
+\ior_close:N \g__style_ior
+
+\NewExpandableDocumentCommand \plotstyle { m }
+  {
+    \prop_if_in:NnTF \g__style_prop {#1}
+      { \prop_item:Nn \g__style_prop {#1} }
+      { \msg_expandable_error:nnn { style } { unknown } {#1} }
+  }
+\ExplSyntaxOff

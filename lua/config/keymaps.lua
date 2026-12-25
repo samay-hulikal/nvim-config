@@ -27,3 +27,8 @@ vim.keymap.set("i", "<C-l>", function()
     vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<Right>", true, false, true), "n", false)
   end
 end, { silent = true })
+
+-- Copy my colors and plot style into the current project
+vim.keymap.set("n", "<leader>cs", function()
+  require("config.style").create()
+end, { desc = "Create style folder" })

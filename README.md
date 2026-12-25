@@ -47,13 +47,14 @@ sudo install tree-sitter-linux-x64 /usr/local/bin/tree-sitter
 │   │   ├── autocmds.lua      # Templates, highlighting, Obsidian links
 │   │   ├── clipboard.lua     # Clipboard over SSH
 │   │   ├── zcite.lua         # Zotero citations
-│   │   └── rhino.lua         # Rhino 8 integration
+│   │   ├── rhino.lua         # Rhino 8 integration
+│   │   └── style.lua         # Copies the style folder into projects
 │   ├── plugins/              # One file per plugin, loaded automatically
 │   └── themes/               # kanagawa, rose-pine, tokyonight
 ├── after/ftplugin/python.lua # Rhino keymaps
 ├── rhino/wrapper.py          # Runs scripts inside Rhino, reports errors
 ├── luasnippets/tex.lua       # LaTeX snippets
-├── templates/                # Templates for new .tex files
+├── templates/                # .tex templates, and style/ (colors, plot style)
 ├── spell/                    # Personal dictionary
 └── aerospace/ yazi/          # Other tools
 ```
@@ -89,6 +90,9 @@ Managed by [lazy.nvim](https://github.com/folke/lazy.nvim).
 - **Editor:** relative line numbers, system clipboard, US English spell check. Python indents by 4 spaces, everything else by 2.
 - **SSH clipboard:** over SSH, yanks reach your local clipboard through OSC 52.
 - **LaTeX templates:** opening a new `.tex` file offers a template from `templates/` and creates `refs.bib` beside it.
+- **Project style:** `<leader>cs` copies `templates/style/` into the current folder as `style/`. Edit `colors.py` and `pretty_plots.mplstyle`; Python and LaTeX both read them.
+  - Python: `import style`, then `style.apply()` and `style.maincolor`.
+  - LaTeX: `\input{style/style.tex}` after `xcolor`, then `\textcolor{maincolor}{...}` and `\plotstyle{axes.labelsize}`. Its `red` and `blue` replace the standard ones.
 - **Zotero citations (`zcite`):** search Zotero, insert `\zcite{}{key}` and add the entry to your `.bib`. Zotero must be running. Your document must define `\zcite`; the bundled template does.
 - **Obsidian:** `:ObsidianLink [name]` links the compiled PDF into the vault; later compiles refresh the link. The name defaults to the folder's, and only that name is refreshed. The vault path is set in `autocmds.lua`.
 - **Rhino 8:** autocomplete works in any folder. Scripts run in the open Rhino, with prints and errors shown in Neovim. Don't set `extraPaths` in `pyrightconfig.json`; it overrides the Rhino paths.
@@ -105,6 +109,7 @@ Leader is `<Space>`. VimTeX uses `\`.
 | `n` / `N` | Next / previous match, centered |
 | `<C-l>` (insert) | Jump past a closing delimiter |
 | `<leader>e` | Toggle file explorer |
+| `<leader>cs` | Create a `style/` folder with my colors and plot style |
 
 ### Find
 

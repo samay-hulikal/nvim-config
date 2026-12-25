@@ -1,0 +1,70 @@
+# pretty_plots.mplstyle
+# ======================
+# Matplotlib analogue of mathematica_mplstyle.nb
+# ======================
+
+# --- Unit conversion reference ---
+# Matplotlib uses points (1 pt = 1/72 in = 0.3528 mm)
+# mm to pt: multiply by 2.8346 (= 0.0393701 * 72)
+
+# --- PlotStyle: line thickness ---
+# linethmm * 2.8346
+lines.linewidth: 1.134    # 0.4 mm — adjust to your linethmm
+
+# --- Frame -> True, Axes -> False ---
+# Matplotlib doesn't have a "frame" mode in rcParams,
+# but showing all four spines with ticks mimics it.
+axes.spines.top: True
+axes.spines.bottom: True
+axes.spines.left: True
+axes.spines.right: True
+
+# --- FrameStyle: frame thickness ---
+# framethmm * 2.8346
+axes.linewidth: 0.709     # 0.25 mm — adjust to your framethmm
+
+# --- FrameTicksStyle: tick thickness, size, direction ---
+xtick.major.width: 0.709  # match frame thickness
+ytick.major.width: 0.709
+xtick.minor.width: 0.472  # slightly thinner for minor ticks
+ytick.minor.width: 0.472
+xtick.major.size: 6
+ytick.major.size: 6
+xtick.minor.size: 4
+ytick.minor.size: 4
+xtick.direction: out
+ytick.direction: out
+xtick.top: False           # ticks on all sides like Mathematica Frame
+ytick.right: False
+
+# --- FrameTicksStyle: font ---
+# FontSize -> fntsize
+xtick.labelsize: 8        # adjust to your fntsize
+ytick.labelsize: 8
+font.family: sans-serif
+font.sans-serif: Helvetica, Arial, DejaVu Sans
+font.size: 8              # global fallback
+
+# --- Axis label style (for xlabel/ylabel) ---
+axes.labelsize: 9
+axes.labelweight: normal
+
+# --- GridLines -> None ---
+axes.grid: False
+
+# --- Background -> White ---
+figure.facecolor: white
+axes.facecolor: white
+savefig.facecolor: white
+
+# --- PlotRangePadding -> Scaled[0.02] ---
+axes.xmargin: 0.02 # 2% padding
+axes.ymargin: 0.02
+
+# --- PlotLegends -> None ---
+legend.frameon: False
+
+# --- Export quality ---
+savefig.dpi: 900
+savefig.bbox: tight
+savefig.pad_inches: 0.05
