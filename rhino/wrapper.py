@@ -22,22 +22,30 @@ class Tee(io.TextIOBase):
         return len(s)
 
 
+def is_library(path):
+    return any(part in path for part in ("/.rhinocode/", ".app/", "/site-packages/", "/McNeel/"))
+
+
 def is_user_file(path):
     # Rhino's own libraries can sit below the script's folder (e.g. a script in ~), so leave them out
-    return (
-        isinstance(path, str)
-        and path.startswith(folder.rstrip(os.sep) + os.sep)
-        and not any(part in path for part in ("/.rhinocode/", ".app/", "/site-packages/"))
-    )
+    return isinstance(path, str) and path.startswith(folder.rstrip(os.sep) + os.sep) and not is_library(path)
 
 
-# Forget helper files from earlier runs so that edits to them are picked up
-for name, module in list(sys.modules.items()):
-    try:
-        if name != "__main__" and is_user_file(getattr(module, "__file__", None)):
-            del sys.modules[name]
-    except Exception:
-        pass
+def forget_modules(should_forget):
+    """Drop imported modules, so the next import reads the file again."""
+    for name, module in list(sys.modules.items()):
+        try:
+            # Folders without an __init__.py have no __file__, only a __path__
+            path = getattr(module, "__file__", None) or next(iter(getattr(module, "__path__", [])), None)
+            if name != "__main__" and isinstance(path, str) and should_forget(name, path):
+                del sys.modules[name]
+        except Exception:
+            pass
+
+
+# Pick up edits to helper files next to the script
+forget_modules(lambda name, path: is_user_file(path))
+modules_before = set(sys.modules)
 
 old_stdout, old_stderr, old_path = sys.stdout, sys.stderr, list(sys.path)
 tee = Tee(old_stdout)
@@ -72,6 +80,9 @@ except BaseException as e:
         pass
 finally:
     sys.stdout, sys.stderr, sys.path[:] = old_stdout, old_stderr, old_path
+    # Forget the helper files this run imported from anywhere, so another project's
+    # module with the same name (such as style) is not reused
+    forget_modules(lambda name, path: name not in modules_before and not is_library(path))
 
 try:
     # Write then rename, so Neovim never reads a half-written file
